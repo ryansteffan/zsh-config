@@ -48,6 +48,14 @@ zstyle ':completion:*' matcher-list 'm:{a-zA-Z}={A-Za-z}'
 [ -f "$ZDOTDIR/alias.sh" ] && source "$ZDOTDIR/alias.sh"
 [ -f "$ZDOTDIR/utils.sh" ] && source "$ZDOTDIR/utils.sh"
 
+# Enable autosuggesion if installed
+if [[ -f /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh ]]; then
+  source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
+else
+  echo "zsh-autosuggestions not found, skipping."
+  echo "You can install it from using: \`pacman -S zsh-autosuggestions\`"
+fi
+
 # Set the prompt to use starship
 if command -v starship >/dev/null 2>&1; then
   eval "$(starship init zsh)"
@@ -56,6 +64,22 @@ else
   PROMPT="%n@%m [%~] # "
 fi
 
-# Sets PWD to $HOME when shell is created
-cd $HOME
+# Setup node version manager
+export NVM_DIR="$HOME/.nvm"
+[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"  # This loads nvm
+[ -s "$NVM_DIR/bash_completion" ] && \. "$NVM_DIR/bash_completion"  # This loads nvm bash_completion
+
+# Make sure the the SSH agent has been started
+eval $(ssh-agent) >> /dev/null
+
+# Setup tmux 
+tmux_main_session="main"
+if command -v tmux >/dev/null 2>&1; then
+  # Start a new tmux session if not already inside one
+  if [ -z "$TMUX" ]; then
+    tmux attach -t $tmux_main_session || tmux new -s $tmux_main_session
+  fi
+else 
+  echo "tmux not found, skipping tmux session setup."
+fi
 
